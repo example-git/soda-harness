@@ -1,0 +1,4 @@
+# Isolated build root for the speech harness.
+group("default") {
+  deps = [ "//tools/speech_harness:default" ]
+}

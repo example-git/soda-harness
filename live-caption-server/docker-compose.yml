@@ -1,0 +1,31 @@
+services:
+  captions:
+    build:
+      context: ..
+      dockerfile: live-caption-server/Dockerfile
+    image: soda-harness-caption-server:latest
+    platform: linux/amd64
+    ports:
+      - "8921:8080"
+      - "7001:7000"
+    environment:
+      LANGUAGE: ${LANGUAGE:-en-US}
+      TRANSLATION_ENABLED: ${TRANSLATION_ENABLED:-1}
+      SPEECH_HARNESS_WARM_LANGUAGE_POOL: ${SPEECH_HARNESS_WARM_LANGUAGE_POOL:-0}
+      SPEECH_HARNESS_AMBERNET_LID_ROUTER: ${SPEECH_HARNESS_AMBERNET_LID_ROUTER:-1}
+      SPEECH_HARNESS_AMBERNET_LID_SHADOW: ${SPEECH_HARNESS_AMBERNET_LID_SHADOW:-0}
+      PCM_SAMPLE_RATE: ${PCM_SAMPLE_RATE:-48000}
+      HARNESS_RESTART_DELAY_MS: ${HARNESS_RESTART_DELAY_MS:-100}
+      LANGUAGE_LOG_MAX_BYTES: ${LANGUAGE_LOG_MAX_BYTES:-1048576}
+      LANGUAGE_LOG_MAX_FILES: ${LANGUAGE_LOG_MAX_FILES:-14}
+    volumes:
+      - caption-language-telemetry:/app/telemetry
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    restart: unless-stopped
+
+volumes:
+  caption-language-telemetry:

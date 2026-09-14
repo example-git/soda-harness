@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 2,
+  "board": "zork",
+  "milestone": 151,
+  "chromeOsVersion": "16733.57.0",
+  "primaryLanguage": "en-US",
+  "servingBuildSource": "https://chromiumdash.appspot.com/cros/fetch_serving_builds?deviceCategory=Chrome%20OS",
+  "license": {
+    "size": 1581,
+    "sha256": "c7532918b37779c371b2f52981b239591e8a117a724ccfe369461fce17f3f0c3"
+  },
+  "library": {
+    "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc/libsoda/package/dlc.img",
+    "fileName": "libsoda-zork-R151-16733.57.0.img",
+    "size": 11022336,
+    "sha256": "9e16269848fa3f38234ec4f1633a5eb4b06844cb29448b48fff2599324e90319",
+    "extractedSize": 35939336,
+    "extractedSha256": "7491d60a47ee22fa97a6ed97a5485748d6921d75840d94bc7ae32c71ceb3d1c6",
+    "patchFromHex": "0f94c0eb0231c04c8dbdc8feffff31f68843704c89ffe8",
+    "patchToHex": "b00190eb02b0014c8dbdc8feffff31f68843704c89ffe8",
+    "patchedSha256": "e7da9947d63192d176939435078beb9e8d3e256b776ead590fd735bfd56d7e6d"
+  },
+  "models": [
+    {
+      "language": "en-US",
+      "dlc": "libsoda-model-en-us-cnch24d3",
+      "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc-scaled/libsoda-model-en-us-cnch24d3/package/dlc.img",
+      "fileName": "libsoda-model-en-us-cnch24d3-zork-R151-16733.57.0.img",
+      "size": 138276864,
+      "sha256": "fa8feeef71ba74ef6a8af6f50f376ce7d9199efbc78deba9f93e7f26c128bc0d",
+      "fileCount": 183,
+      "totalBytes": 202537541,
+      "metadataSha256": "30821de4051d261aea35074e4b3cf0b5d7e5a1739cfd5a85371ddec1a1798689",
+      "treeSha256": "a115774927929f3d8782ac0157cefe9901458bf8d9f69b2205a7979fb0c6f7f6"
+    },
+    {
+      "language": "ja-JP",
+      "dlc": "libsoda-model-ja-jp-cnch24d3",
+      "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc-scaled/libsoda-model-ja-jp-cnch24d3/package/dlc.img",
+      "fileName": "libsoda-model-ja-jp-cnch24d3-zork-R151-16733.57.0.img",
+      "size": 115359744,
+      "sha256": "72950c219b124e2196acf298d95ae43b87fb64acbdbd14a3a14588ebd313638c",
+      "fileCount": 79,
+      "totalBytes": 173908267,
+      "metadataSha256": "5fda2da3006ba41008cdd60a68f3decd22dde563a560bd6256b65fd1f731cde4",
+      "treeSha256": "26fdcedcc3eb7c824f334c9bf6b5e139ab55f6c8e375f8278b3c89fdc87fecd7"
+    },
+    {
+      "language": "es-ES",
+      "dlc": "libsoda-model-es-es-cnch24d3",
+      "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc-scaled/libsoda-model-es-es-cnch24d3/package/dlc.img",
+      "fileName": "libsoda-model-es-es-cnch24d3-zork-R151-16733.57.0.img",
+      "size": 102690816,
+      "sha256": "1326e149be91c0756123ee7f3590d24f10c7705e5d7302e8df426a93bb694e2c",
+      "fileCount": 53,
+      "totalBytes": 160563539,
+      "metadataSha256": "bbe56c76f6883f6baa2bb1afb76071b76ee55decf9c4d327e6fd237ac1ca2a36",
+      "treeSha256": "89543713bfc3e05efe694d23125eba8a097bc2cf8dd143674a534cc04c49ea75"
+    },
+    {
+      "language": "fr-FR",
+      "dlc": "libsoda-model-fr-fr-cnch24d3",
+      "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc-scaled/libsoda-model-fr-fr-cnch24d3/package/dlc.img",
+      "fileName": "libsoda-model-fr-fr-cnch24d3-zork-R151-16733.57.0.img",
+      "size": 109568000,
+      "sha256": "c3623b5c78b9152540faedd965ebb6253685f19f9f34c50e9e25c489facce29c",
+      "fileCount": 63,
+      "totalBytes": 214316704,
+      "metadataSha256": "2bdb2db704d3ed925082d45a4ad1c522f8186ca8f71cd82759ce41b6c328436f",
+      "treeSha256": "d3977a4986c36977d2b6af551d33f4ff91194d2d3438441f68dca951e55ae922"
+    },
+    {
+      "language": "ko-KR",
+      "dlc": "libsoda-model-ko-kr-cnch24d3",
+      "url": "https://edgedl.me.gvt1.com/edgedl/dlc/zork-release/R151-16733.57.0/dlc-scaled/libsoda-model-ko-kr-cnch24d3/package/dlc.img",
+      "fileName": "libsoda-model-ko-kr-cnch24d3-zork-R151-16733.57.0.img",
+      "size": 91713536,
+      "sha256": "e05ebc6f6931fc5973f567867c705b09b184735e6a4f46d32112848c8c687902",
+      "fileCount": 24,
+      "totalBytes": 134539547,
+      "metadataSha256": "991bac63363ff7d10dcd8456f54339e2a4db55b584de6f8c263e11fc2124bb71",
+      "treeSha256": "1d8ebd9cb71dbe1747d948c8701e53755429854d6017739bade1413852288382"
+    }
+  ],
+  "runtimeRequirements": {
+    "ld-linux-x86-64.so.2": "4ece0b68d44bf3453c55e6186604c494a7e2307ec4b612bb47dc302fb4d7fb13",
+    "ld-linux.so": "4ece0b68d44bf3453c55e6186604c494a7e2307ec4b612bb47dc302fb4d7fb13",
+    "libatomic.so.1": "c8bc46cf8fb4f3c442ba599a522e111de579285880a7309cc7c228d91ad9b3d2",
+    "libc++.so.1": "465b54c395f9a227554e653cdf0e2742686f891eb278e8d0b630d0229084c0df",
+    "libc++abi.so.1": "40cb6e2e548b61e53d4e3fb07c537dbc4f23900f465ae584f141eda9c92b1585",
+    "libc.so.6": "c1e50a701d3245c8c45a1ba40151efe414ac41d2c9ae604087b4875e0d85c4fb",
+    "libdl.so.2": "c2024b16d346ee5da48759262179e6215f54b470aa190e734d8f098328e38e38",
+    "libgcc_s.so.1": "02f3f192bf5f79b811f1e34a650fea443d407408703448906585232383957f60",
+    "libm.so.6": "3a51627ed6b9bf776b69103c82ece3a32099db77821c9d92d5270a76c2aeaf58",
+    "libpthread.so.0": "7be9d6c69565533dd8bd19e7661b2ecec6a441773643f77099ee50f6545329b1",
+    "libresolv.so.2": "a99e8b6d202ee63f48c0604dbc60f3b0090795680a6d86b0c40efe250e35b490",
+    "librt.so.1": "fa51eedc34cef6ec33bbad72af2064504ce75b3a8ef009c42e38b34daf5d0a27",
+    "libunwind.so.1": "b9b34fb09f6c86778dd8a73f11715d09bb89efafbb4331bc76905b75cf1fb892"
+  }
+}

@@ -1,0 +1,190 @@
+# C++-only Mojom generator for the standalone speech harness.
+# This intentionally avoids //mojo/public/tools/bindings/mojom.gni, whose
+# unconditional imports pull Rust, WebUI, and browser configuration graphs.
+
+_mojom_cpp_generator = "//mojo/public/tools/bindings/mojom_bindings_generator.py"
+_mojom_parser = "//mojo/public/tools/mojom/mojom_parser.py"
+
+# The upstream binding generator requires a precompiled template archive.
+template("mojom_cpp") {
+  assert(defined(invoker.sources), "mojom_cpp requires sources.")
+
+  sources_list = invoker.sources
+  source_paths = rebase_path(sources_list, "//")
+  output_file_base_paths = []
+  foreach(source_path, source_paths) {
+    output_file_base_paths += [ source_path ]
+  }
+
+  bytecode_dir = target_gen_dir
+  precompile_deps = []
+  if (defined(invoker.precompiled_templates_dir)) {
+    assert(defined(invoker.precompile_deps),
+           "precompiled_templates_dir requires precompile_deps.")
+    bytecode_dir = invoker.precompiled_templates_dir
+    precompile_deps = invoker.precompile_deps
+  } else {
+    precompile_target = "${target_name}__precompile_cpp_templates"
+    action(precompile_target) {
+      script = _mojom_cpp_generator
+      outputs = [ "$bytecode_dir/cpp_templates.zip" ]
+      args = [
+        "-o",
+        rebase_path(bytecode_dir, root_build_dir),
+        "--use_bundled_pylibs",
+        "precompile",
+        "-g",
+        "c++",
+      ]
+    }
+    precompile_deps = [ ":$precompile_target" ]
+  }
+
+  filelist = []
+  foreach(source, sources_list) {
+    filelist += [ rebase_path(source, root_build_dir) ]
+  }
+  rsp_file = "$target_gen_dir/${target_name}.rsp"
+  write_file(rsp_file, filelist)
+
+  parser_target = "${target_name}__parser"
+  action(parser_target) {
+    script = _mojom_parser
+    sources = sources_list
+    inputs = [ rsp_file ]
+    outputs = []
+    foreach(base_path, output_file_base_paths) {
+      outputs += [ "$root_gen_dir/$base_path-module" ]
+    }
+    args = [
+      "--input-root",
+      rebase_path("//.", root_build_dir),
+      "--input-root",
+      rebase_path(root_gen_dir, root_build_dir),
+      "--output-root",
+      rebase_path(root_gen_dir, root_build_dir),
+      "--mojom-file-list=" + rebase_path(rsp_file, root_build_dir),
+    ]
+  }
+
+  message_ids_target = "${target_name}__generate_message_ids"
+  action(message_ids_target) {
+    script = _mojom_cpp_generator
+    sources = sources_list
+    inputs = [ rsp_file ]
+    deps = [ ":$parser_target" ] + precompile_deps
+    outputs = []
+    foreach(base_path, output_file_base_paths) {
+      outputs += [ "$root_gen_dir/$base_path-shared-message-ids.h" ]
+    }
+    args = [
+      "--use_bundled_pylibs",
+      "-o",
+      rebase_path(root_gen_dir, root_build_dir),
+      "generate",
+      "-d",
+      rebase_path("//", root_build_dir),
+      "-I",
+      rebase_path("//", root_build_dir),
+      "--bytecode_path",
+      rebase_path(bytecode_dir, root_build_dir),
+      "--filelist=" + rebase_path(rsp_file, root_build_dir),
+      "--generate_non_variant_code",
+      "--generate_message_ids",
+      "-g",
+      "c++",
+    ]
+  }
+
+  shared_target = "${target_name}__generate_shared"
+  action(shared_target) {
+    script = _mojom_cpp_generator
+    sources = sources_list
+    inputs = [ rsp_file ]
+    deps = [
+             ":$parser_target",
+             ":$message_ids_target",
+           ] + precompile_deps
+    outputs = []
+    foreach(base_path, output_file_base_paths) {
+      outputs += [
+        "$root_gen_dir/$base_path-data-view.h",
+        "$root_gen_dir/$base_path-features.h",
+        "$root_gen_dir/$base_path-params-data.h",
+        "$root_gen_dir/$base_path-send-validation.h",
+        "$root_gen_dir/$base_path-shared-internal.h",
+        "$root_gen_dir/$base_path-shared.cc",
+        "$root_gen_dir/$base_path-shared.h",
+      ]
+    }
+    args = [
+      "--use_bundled_pylibs",
+      "-o",
+      rebase_path(root_gen_dir, root_build_dir),
+      "generate",
+      "-d",
+      rebase_path("//", root_build_dir),
+      "-I",
+      rebase_path("//", root_build_dir),
+      "--bytecode_path",
+      rebase_path(bytecode_dir, root_build_dir),
+      "--filelist=" + rebase_path(rsp_file, root_build_dir),
+      "--generate_non_variant_code",
+      "-g",
+      "c++",
+    ]
+  }
+
+  generator_target = "${target_name}__generator"
+  action(generator_target) {
+    script = _mojom_cpp_generator
+    sources = sources_list
+    inputs = [ rsp_file ]
+    deps = [
+             ":$parser_target",
+             ":$message_ids_target",
+           ] + precompile_deps
+    outputs = []
+    foreach(base_path, output_file_base_paths) {
+      outputs += [
+        "$root_gen_dir/$base_path-forward.h",
+        "$root_gen_dir/$base_path-import-headers.h",
+        "$root_gen_dir/$base_path-test-utils.h",
+        "$root_gen_dir/$base_path.cc",
+        "$root_gen_dir/$base_path.h",
+      ]
+    }
+    args = [
+      "--use_bundled_pylibs",
+      "-o",
+      rebase_path(root_gen_dir, root_build_dir),
+      "generate",
+      "-d",
+      rebase_path("//", root_build_dir),
+      "-I",
+      rebase_path("//", root_build_dir),
+      "--bytecode_path",
+      rebase_path(bytecode_dir, root_build_dir),
+      "--filelist=" + rebase_path(rsp_file, root_build_dir),
+      "-g",
+      "c++",
+    ]
+  }
+
+  source_set(target_name) {
+    sources = []
+    foreach(base_path, output_file_base_paths) {
+      sources += [
+        "$root_gen_dir/$base_path-shared.cc",
+        "$root_gen_dir/$base_path.cc",
+      ]
+    }
+    deps = [
+      ":$shared_target",
+      ":$generator_target",
+    ]
+    if (defined(invoker.runtime_deps)) {
+      deps += invoker.runtime_deps
+    }
+  }
+}

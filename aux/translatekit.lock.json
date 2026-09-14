@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "library": {
+    "componentId": "lbimbicckdokpoicboneldipejkhjgdg",
+    "version": "2025.11.24.0",
+    "archiveFile": "translatekit-library.crx3",
+    "archiveSize": 30123812,
+    "archiveSha256": "4743dd89fcfa1b1e128b7037a69cfc84190b0acbaf9022d403c0b6640b72213b",
+    "relativeLibraryPath": "TranslateKitFiles/libtranslatekit.so",
+    "librarySize": 30119472,
+    "librarySha256": "f0ca7d188c090750ca0628e2888d7728c3f3076b697bde4fdb592ba1ec3230e9",
+    "fileCount": 3,
+    "totalBytes": 30121359,
+    "treeSha256": "6386bf17e291b31840bc64a56a4fc5548e4ca237236cf59d6d9490365204dbc6"
+  },
+  "packages": [
+    {
+      "key": "en_ja",
+      "componentId": "hnccddhebmkigcfihhnmiiihcnaogoel",
+      "version": "2024.9.9.1",
+      "languages": ["en", "ja"],
+      "url": "https://edgedl.me.gvt1.com/edgedl/release2/chrome_component/ackcdgf3bs5smy2uj5qarulybgiq_2024.9.9.1/hnccddhebmkigcfihhnmiiihcnaogoel_2024.09.09.01_all_b3yxzjpv33qd4ugrhzildsavri.crx3",
+      "archiveSize": 56490050,
+      "archiveSha256": "dbfce5644bf0eb52654b211b2b353101482766eb9295ff2e04e9609c8fd5fa57",
+      "fileCount": 21,
+      "totalBytes": 79567210,
+      "treeSha256": "b6d9c263eb4ec71b1cf66ea70cabe2de840e604e86933aacd7ecd98f3a32d0d3",
+      "requiredEntries": ["en_ja_dictionary", "en_ja_nmt", "ja_en_nmt"]
+    },
+    {
+      "key": "en_es",
+      "componentId": "gdlnbajieokkmdlodloaihlkadfnhngo",
+      "version": "2024.9.9.1",
+      "languages": ["en", "es"],
+      "url": "https://edgedl.me.gvt1.com/edgedl/release2/chrome_component/kfs7ckeylpvsb44cvtaok3ea3y_2024.9.9.1/gdlnbajieokkmdlodloaihlkadfnhngo_2024.09.09.01_all_hlxzvtozjivw4w3wy4e2kyq5sm.crx3",
+      "archiveSize": 58022167,
+      "archiveSha256": "b0ee3573ed33205f790a4be27d3bdefd22578034acb325454cd8ea2d01dea7cf",
+      "fileCount": 21,
+      "totalBytes": 81490112,
+      "treeSha256": "e153d816c9e83d9b5e2b4d7a008fe5a0a4351219c7425a840b25ec3d5c590f6c",
+      "requiredEntries": ["en_es_dictionary", "en_es_nmt", "es_en_nmt"]
+    },
+    {
+      "key": "en_fr",
+      "componentId": "ofkcffpbcaakldapkmiecpmeaodlllaj",
+      "version": "2024.10.8.1",
+      "languages": ["en", "fr"],
+      "url": "https://edgedl.me.gvt1.com/edgedl/release2/chrome_component/aintpi6ebr4aip5jksb7slq2qe_2024.10.8.1/ofkcffpbcaakldapkmiecpmeaodlllaj_2024.10.08.01_all_accmt4i4i4hb37rredjohmp2i57q.crx3",
+      "archiveSize": 57047581,
+      "archiveSha256": "d19cd38c3b35b95b290390baad4e37fff238d6285935c1a506ae2bd2bf24b538",
+      "fileCount": 21,
+      "totalBytes": 81039103,
+      "treeSha256": "c0d28f757df2d6fbcea736c899084f43c12dc325f0f94cf53b11d3efc91d5108",
+      "requiredEntries": ["en_fr_dictionary", "en_fr_nmt", "fr_en_nmt"]
+    },
+    {
+      "key": "en_ko",
+      "componentId": "ocamipjognddagdmgnnmbmjpiofhflmg",
+      "version": "2024.10.8.1",
+      "languages": ["en", "ko"],
+      "url": "https://edgedl.me.gvt1.com/edgedl/release2/chrome_component/dtvmh3uk3djccfngjc64swctda_2024.10.8.1/ocamipjognddagdmgnnmbmjpiofhflmg_2024.10.08.01_all_adk6frimmsedosgaggd37orpbnda.crx3",
+      "archiveSize": 56601733,
+      "archiveSha256": "bd44f6d2d511c0d7879aa7b854889e4357a09272f003efd36aa008f0f909419e",
+      "fileCount": 21,
+      "totalBytes": 79102026,
+      "treeSha256": "f15c02728cfd6ab2a9d54ea82a62b5848a1a7a52e28a47cb3ddb956403481707",
+      "requiredEntries": ["en_ko_dictionary", "en_ko_nmt", "ko_en_nmt"]
+    }
+  ]
+}

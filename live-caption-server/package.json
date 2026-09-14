@@ -1,0 +1,16 @@
+{
+  "name": "live-caption-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Low-latency live caption engine backed by this repository's standalone SODA build.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test",
+    "build:captions": "docker build -f live-caption-server/Dockerfile -t soda-harness-caption-server:latest ..",
+    "deploy:captions": "docker compose up --build -d captions"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

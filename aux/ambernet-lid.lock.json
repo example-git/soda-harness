@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "runtime": {
+    "version": "1.22.0",
+    "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-x64-1.22.0.tgz",
+    "archiveFile": "onnxruntime-linux-x64-1.22.0.tgz",
+    "archiveSize": 7798730,
+    "archiveSha256": "8344d55f93d5bc5021ce342db50f62079daf39aaafb5d311a451846228be49b3",
+    "files": [
+      {
+        "archivePath": "onnxruntime-linux-x64-1.22.0/lib/libonnxruntime.so.1.22.0",
+        "targetPath": "lib/libonnxruntime.so",
+        "size": 21042416,
+        "sha256": "3da6146e14e7b8aaec625dde11d6114c7457c87a5f93d744897da8781e35c673"
+      },
+      {
+        "archivePath": "onnxruntime-linux-x64-1.22.0/LICENSE",
+        "targetPath": "LICENSE.onnxruntime",
+        "size": 1073,
+        "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+      }
+    ]
+  },
+  "model": {
+    "repository": "surogate/ambernet-langid",
+    "revision": "3b7b3fbfcc51753745f1d9abd107c9530c391d5b",
+    "officialSourceUrl": "https://catalog.ngc.nvidia.com/orgs/nvidia/teams/nemo/models/langid_ambernet",
+    "files": [
+      {
+        "url": "https://huggingface.co/surogate/ambernet-langid/resolve/3b7b3fbfcc51753745f1d9abd107c9530c391d5b/ambernet.onnx",
+        "cacheFile": "ambernet-3b7b3fbf.onnx",
+        "targetPath": "model/ambernet.onnx",
+        "size": 116895058,
+        "sha256": "67641cf58c92174b40e0bb8988cc1963464d5ec7539c5e11c1a867e91ad35811"
+      },
+      {
+        "url": "https://huggingface.co/surogate/ambernet-langid/raw/3b7b3fbfcc51753745f1d9abd107c9530c391d5b/README.md",
+        "cacheFile": "ambernet-README-3b7b3fbf.md",
+        "targetPath": "NOTICE.ambernet.md",
+        "size": 4929,
+        "sha256": "b46841a4e8f831c3dbe3550b6861f913c1c7d9b457b1bffb78c5423b72c3db7e"
+      }
+    ]
+  }
+}

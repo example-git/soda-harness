@@ -1,0 +1,1184 @@
+import("//build/buildflag_header.gni")
+import("//tools/speech_harness/mojom_cpp.gni")
+
+buildflag_header("harness_mojo_buildflags") {
+  header = "mojo_buildflags.h"
+  header_dir = "mojo/public/cpp/bindings"
+  flags = [
+    "MOJO_TRACE_ENABLED=false",
+    "MOJO_RANDOM_DELAYS_ENABLED=false",
+  ]
+}
+
+buildflag_header("harness_mojo_core_buildflags") {
+  header = "buildflags.h"
+  header_dir = "mojo"
+  flags = [
+    "MOJO_USE_APPLE_CHANNEL=false",
+    "MOJO_SUPPORT_LEGACY_CORE=false",
+  ]
+}
+
+buildflag_header("harness_media_buildflags") {
+  header = "media_buildflags.h"
+  header_dir = "media"
+  flags = [
+    "ALLOW_OOP_VIDEO_DECODER=false",
+    "CHROME_WIDE_ECHO_CANCELLATION=false",
+    "ENABLE_HEVC_PARSER_AND_HW_DECODER=false",
+    "ENABLE_IAMF_TOOLS=false",
+    "ENABLE_OPENH264=false",
+    "ENABLE_PASSTHROUGH_AUDIO_CODECS=false",
+    "ENABLE_PLATFORM_ENCRYPTED_DOLBY_VISION=false",
+    "ENABLE_PLATFORM_HEVC=false",
+    "ENABLE_SYMPHONIA=false",
+    "SYSTEM_LOOPBACK_AS_AEC_REFERENCE=false",
+    "USE_CHROMEOS_PROTECTED_MEDIA=false",
+    "USE_CRAS=false",
+    "USE_LINUX_VIDEO_ACCELERATION=false",
+  ]
+}
+
+buildflag_header("harness_media_gpu_buildflags") {
+  header = "buildflags.h"
+  header_dir = "media/gpu"
+  flags = [
+    "USE_AV1_HW_DECODER=false",
+    "USE_LIBV4L2=false",
+    "USE_LINUX_VIDEO_ACCELERATION=false",
+    "USE_V4L2_CODEC=false",
+    "USE_VAAPI=false",
+    "USE_VAAPI_IMAGE_CODECS=false",
+  ]
+}
+
+action("soda_mojom_cpp_templates") {
+  script = "//mojo/public/tools/bindings/mojom_bindings_generator.py"
+  outputs = [ "$target_gen_dir/cpp_templates.zip" ]
+  args = [
+    "-o",
+    rebase_path(target_gen_dir, root_build_dir),
+    "--use_bundled_pylibs",
+    "precompile",
+    "-g",
+    "c++",
+  ]
+}
+
+source_set("speech_mojo_bindings_base") {
+  sources = [
+    "//mojo/public/cpp/bindings/connection_group.cc",
+    "//mojo/public/cpp/bindings/connection_group_ref.cc",
+    "//mojo/public/cpp/bindings/deserialization_error.cc",
+    "//mojo/public/cpp/bindings/lib/array_internal.cc",
+    "//mojo/public/cpp/bindings/lib/associated_group.cc",
+    "//mojo/public/cpp/bindings/lib/associated_group_controller.cc",
+    "//mojo/public/cpp/bindings/lib/buffer.cc",
+    "//mojo/public/cpp/bindings/lib/handle_serialization.cc",
+    "//mojo/public/cpp/bindings/lib/message.cc",
+    "//mojo/public/cpp/bindings/lib/message_header_validator.cc",
+    "//mojo/public/cpp/bindings/lib/message_internal.cc",
+    "//mojo/public/cpp/bindings/lib/message_size_estimator.cc",
+    "//mojo/public/cpp/bindings/lib/pending_receiver_state.cc",
+    "//mojo/public/cpp/bindings/lib/pending_remote_state.cc",
+    "//mojo/public/cpp/bindings/lib/proxy_to_responder.cc",
+    "//mojo/public/cpp/bindings/lib/scoped_interface_endpoint_handle.cc",
+    "//mojo/public/cpp/bindings/lib/send_message_helper.cc",
+    "//mojo/public/cpp/bindings/lib/unserialized_message_context.cc",
+    "//mojo/public/cpp/bindings/lib/validation_context.cc",
+    "//mojo/public/cpp/bindings/lib/validation_errors.cc",
+    "//mojo/public/cpp/bindings/lib/validation_util.cc",
+    "//mojo/public/cpp/bindings/scoped_message_error_crash_key.cc",
+    "//mojo/public/cpp/bindings/urgent_message_scope.cc",
+  ]
+
+  defines = [ "IS_MOJO_CPP_BINDINGS_BASE_IMPL" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    "//base",
+    ":speech_mojo_system",
+  ]
+}
+
+mojom_cpp("soda_speech_control_mojom") {
+  sources = [
+    "//mojo/public/interfaces/bindings/interface_control_messages.mojom",
+    "//mojo/public/interfaces/bindings/pipe_control_messages.mojom",
+  ]
+  precompiled_templates_dir = target_gen_dir
+  precompile_deps = [ ":soda_mojom_cpp_templates" ]
+  runtime_deps = [ ":speech_mojo_bindings_base" ]
+}
+
+source_set("speech_mojo_embedder_features") {
+  sources = [ "//mojo/core/embedder/features.cc" ]
+
+  defines = [ "IS_MOJO_CORE_EMBEDDER_FEATURES_IMPL" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    ":harness_mojo_core_buildflags",
+    "//base",
+  ]
+}
+
+source_set("speech_mojo_platform") {
+  sources = [
+    "//mojo/public/cpp/platform/platform_channel.cc",
+    "//mojo/public/cpp/platform/platform_channel_endpoint.cc",
+    "//mojo/public/cpp/platform/platform_channel_server_endpoint.cc",
+    "//mojo/public/cpp/platform/platform_handle.cc",
+    "//mojo/public/cpp/platform/socket_utils_posix.cc",
+  ]
+
+  defines = [ "IS_MOJO_CPP_PLATFORM_IMPL" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    ":harness_mojo_core_buildflags",
+    "//base",
+    "//mojo/public/c/system:headers",
+  ]
+
+  deps = [ ":speech_mojo_embedder_features" ]
+}
+
+source_set("speech_mojo_core") {
+  sources = [
+    "//mojo/core/broker.h",
+    "//mojo/core/broker_host.cc",
+    "//mojo/core/broker_host.h",
+    "//mojo/core/broker_posix.cc",
+    "//mojo/core/channel.cc",
+    "//mojo/core/channel_linux.cc",
+    "//mojo/core/channel_linux.h",
+    "//mojo/core/channel_posix.cc",
+    "//mojo/core/channel_posix.h",
+    "//mojo/core/configuration.cc",
+    "//mojo/core/connection_params.cc",
+    "//mojo/core/core_ipcz.cc",
+    "//mojo/core/fuzzing_utils.cc",
+    "//mojo/core/ipcz_api.cc",
+    "//mojo/core/ipcz_driver/base_shared_memory_service.cc",
+    "//mojo/core/ipcz_driver/data_pipe.cc",
+    "//mojo/core/ipcz_driver/data_pipe.h",
+    "//mojo/core/ipcz_driver/driver.cc",
+    "//mojo/core/ipcz_driver/envelope.cc",
+    "//mojo/core/ipcz_driver/invitation.cc",
+    "//mojo/core/ipcz_driver/mojo_message.cc",
+    "//mojo/core/ipcz_driver/mojo_trap.cc",
+    "//mojo/core/ipcz_driver/mojo_trap.h",
+    "//mojo/core/ipcz_driver/object.cc",
+    "//mojo/core/ipcz_driver/ring_buffer.cc",
+    "//mojo/core/ipcz_driver/shared_buffer.cc",
+    "//mojo/core/ipcz_driver/shared_buffer_mapping.cc",
+    "//mojo/core/ipcz_driver/transmissible_platform_handle.cc",
+    "//mojo/core/ipcz_driver/transport.cc",
+    "//mojo/core/ipcz_driver/validate_enum.h",
+    "//mojo/core/ipcz_driver/wrapped_platform_handle.cc",
+    "//mojo/core/platform_handle_in_transit.cc",
+    "//mojo/core/platform_handle_in_transit.h",
+    "//mojo/core/platform_handle_utils.cc",
+    "//mojo/core/scoped_ipcz_handle.cc",
+  ]
+
+  defines = [ "MOJO_SYSTEM_IMPL_IMPLEMENTATION" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    ":harness_mojo_buildflags",
+    ":harness_mojo_core_buildflags",
+    ":speech_mojo_embedder_features",
+    ":speech_mojo_platform",
+    "//base",
+    "//mojo/public/c/system:headers",
+    "//third_party/abseil-cpp:absl",
+    "//third_party/ipcz/src:ipcz",
+  ]
+
+  deps = [ "//crypto" ]
+}
+
+source_set("speech_mojo_embedder") {
+  sources = [
+    "//mojo/core/embedder/embedder.cc",
+    "//mojo/core/embedder/scoped_ipc_support.cc",
+  ]
+
+  defines = [ "IS_MOJO_CORE_EMBEDDER_IMPL" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    ":harness_mojo_core_buildflags",
+    ":speech_mojo_core",
+    ":speech_mojo_platform",
+    "//base",
+    "//third_party/ipcz/src:ipcz",
+  ]
+
+  deps = [
+    ":speech_mojo_embedder_features",
+    "//mojo/public/c/system",
+  ]
+}
+
+source_set("speech_mojo_system") {
+  sources = [
+    "//mojo/public/cpp/system/buffer.cc",
+    "//mojo/public/cpp/system/buffer.h",
+    "//mojo/public/cpp/system/data_pipe.h",
+    "//mojo/public/cpp/system/data_pipe_drainer.cc",
+    "//mojo/public/cpp/system/data_pipe_drainer.h",
+    "//mojo/public/cpp/system/data_pipe_producer.cc",
+    "//mojo/public/cpp/system/data_pipe_producer.h",
+    "//mojo/public/cpp/system/data_pipe_utils.cc",
+    "//mojo/public/cpp/system/data_pipe_utils.h",
+    "//mojo/public/cpp/system/file_data_source.cc",
+    "//mojo/public/cpp/system/file_data_source.h",
+    "//mojo/public/cpp/system/file_stream_data_source.cc",
+    "//mojo/public/cpp/system/file_stream_data_source.h",
+    "//mojo/public/cpp/system/filtered_data_source.cc",
+    "//mojo/public/cpp/system/filtered_data_source.h",
+    "//mojo/public/cpp/system/functions.cc",
+    "//mojo/public/cpp/system/functions.h",
+    "//mojo/public/cpp/system/handle.h",
+    "//mojo/public/cpp/system/handle_signal_tracker.cc",
+    "//mojo/public/cpp/system/handle_signal_tracker.h",
+    "//mojo/public/cpp/system/handle_signals_state.h",
+    "//mojo/public/cpp/system/invitation.h",
+    "//mojo/public/cpp/system/isolated_connection.h",
+    "//mojo/public/cpp/system/message.cc",
+    "//mojo/public/cpp/system/message.h",
+    "//mojo/public/cpp/system/message_pipe.cc",
+    "//mojo/public/cpp/system/message_pipe.h",
+    "//mojo/public/cpp/system/platform_handle.cc",
+    "//mojo/public/cpp/system/platform_handle.h",
+    "//mojo/public/cpp/system/result_for_metrics.h",
+    "//mojo/public/cpp/system/scope_to_message_pipe.cc",
+    "//mojo/public/cpp/system/scope_to_message_pipe.h",
+    "//mojo/public/cpp/system/simple_watcher.cc",
+    "//mojo/public/cpp/system/simple_watcher.h",
+    "//mojo/public/cpp/system/string_data_source.cc",
+    "//mojo/public/cpp/system/string_data_source.h",
+    "//mojo/public/cpp/system/system_export.h",
+    "//mojo/public/cpp/system/trap.cc",
+    "//mojo/public/cpp/system/trap.h",
+    "//mojo/public/cpp/system/wait.cc",
+    "//mojo/public/cpp/system/wait.h",
+    "//mojo/public/cpp/system/wait_set.cc",
+    "//mojo/public/cpp/system/wait_set.h",
+  ]
+
+  defines = [ "MOJO_CPP_SYSTEM_IMPLEMENTATION" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  public_deps = [
+    ":speech_mojo_embedder",
+    ":speech_mojo_platform",
+    "//base",
+    "//mojo/public/c/system",
+  ]
+}
+
+source_set("speech_mojo_runtime") {
+  sources = [
+    "//mojo/public/cpp/bindings/async_flusher.cc",
+    "//mojo/public/cpp/bindings/pending_flush.cc",
+    "//mojo/public/cpp/bindings/receiver_set.cc",
+    "//mojo/public/cpp/bindings/lib/binding_state.cc",
+    "//mojo/public/cpp/bindings/lib/connector.cc",
+    "//mojo/public/cpp/bindings/lib/control_message_handler.cc",
+    "//mojo/public/cpp/bindings/lib/control_message_proxy.cc",
+    "//mojo/public/cpp/bindings/lib/generated_code_util.cc",
+    "//mojo/public/cpp/bindings/lib/interface_endpoint_client.cc",
+    "//mojo/public/cpp/bindings/lib/interface_ptr_state.cc",
+    "//mojo/public/cpp/bindings/lib/message_dispatcher.cc",
+    "//mojo/public/cpp/bindings/lib/multiplex_router.cc",
+    "//mojo/public/cpp/bindings/lib/pipe_control_message_handler.cc",
+    "//mojo/public/cpp/bindings/lib/pipe_control_message_proxy.cc",
+    "//mojo/public/cpp/bindings/lib/sequence_local_sync_event_watcher.cc",
+    "//mojo/public/cpp/bindings/lib/sync_call_restrictions.cc",
+    "//mojo/public/cpp/bindings/lib/sync_event_watcher.cc",
+    "//mojo/public/cpp/bindings/lib/sync_handle_registry.cc",
+    "//mojo/public/cpp/bindings/lib/sync_handle_watcher.cc",
+    "//mojo/public/cpp/bindings/lib/task_runner_helper.cc",
+  ]
+
+  defines = [ "IS_MOJO_CPP_BINDINGS_IMPL" ]
+  configs += [ "//build/config/compiler:wexit_time_destructors" ]
+
+  deps = [
+    ":soda_speech_control_mojom",
+    ":speech_mojo_bindings_base",
+    "//base",
+    ":speech_mojo_system",
+  ]
+}
+
+mojom_cpp("soda_speech_mojom") {
+  sources = [
+    "//media/mojo/mojom/audio_data.mojom",
+    "//media/mojo/mojom/speech_recognition.mojom",
+    "//media/mojo/mojom/speech_recognition_audio_forwarder.mojom",
+    "//media/mojo/mojom/speech_recognition_error.mojom",
+    "//media/mojo/mojom/speech_recognition_error_code.mojom",
+    "//media/mojo/mojom/speech_recognition_grammar.mojom",
+    "//media/mojo/mojom/speech_recognition_recognition_context.mojom",
+    "//media/mojo/mojom/speech_recognition_result.mojom",
+    "//media/mojo/mojom/speech_recognition_service.mojom",
+    "//media/mojo/mojom/speech_recognizer.mojom",
+    "//mojo/public/mojom/base/big_buffer.mojom",
+    "//mojo/public/mojom/base/file_path.mojom",
+    "//mojo/public/mojom/base/string16.mojom",
+    "//mojo/public/mojom/base/time.mojom",
+    "//mojo/public/mojom/base/unguessable_token.mojom",
+    "//sandbox/policy/mojom/context.mojom",
+    "//sandbox/policy/mojom/sandbox.mojom",
+    "//ui/gfx/geometry/mojom/geometry.mojom",
+    "//url/mojom/url.mojom",
+  ]
+  precompiled_templates_dir = target_gen_dir
+  precompile_deps = [ ":soda_mojom_cpp_templates" ]
+  runtime_deps = [ ":speech_mojo_bindings_base" ]
+}
+
+source_set("soda_api_proto") {
+  sources = [
+    "proto/soda_api.pb.cc",
+    "proto/soda_api.pb.h",
+  ]
+
+  configs -= [
+    "//build/config/clang:find_bad_constructs",
+    "//build/config/compiler:chromium_code",
+  ]
+  configs += [ "//build/config/compiler:no_chromium_code" ]
+
+  deps = [ "//third_party/protobuf:protobuf_lite" ]
+}
+
+source_set("streaming_core_types") {
+  sources = [
+    "recognition_backend.h",
+    "streaming_types.cc",
+    "streaming_types.h",
+  ]
+
+  deps = [ "//base" ]
+}
+
+source_set("streaming_pcm_ingress") {
+  sources = [
+    "pcm_byte_stream_decoder.cc",
+    "pcm_byte_stream_decoder.h",
+    "pcm_ingress.cc",
+    "pcm_ingress.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+  ]
+}
+
+executable("streaming_pcm_ingress_unittests") {
+  testonly = true
+  sources = [ "streaming_pcm_ingress_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+source_set("streaming_events") {
+  sources = [
+    "streaming_event.cc",
+    "streaming_event.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+  ]
+}
+
+source_set("web_speech_result_projection") {
+  sources = [
+    "web_speech_result_projection.cc",
+    "web_speech_result_projection.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+    ":streaming_events",
+  ]
+}
+
+executable("web_speech_result_projection_unittests") {
+  testonly = true
+  sources = [ "web_speech_result_projection_unittest.cc" ]
+
+  deps = [
+    ":streaming_core_types",
+    ":streaming_events",
+    ":web_speech_result_projection",
+  ]
+}
+
+source_set("web_speech_text_surface") {
+  sources = [
+    "web_speech_text_surface.cc",
+    "web_speech_text_surface.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_session_coordinator",
+    ":web_speech_result_projection",
+  ]
+}
+
+executable("web_speech_text_surface_unittests") {
+  testonly = true
+  sources = [ "web_speech_text_surface_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+    ":streaming_events",
+    ":web_speech_text_surface",
+  ]
+}
+
+source_set("live_caption_stabilizer") {
+  sources = [
+    "live_caption_stabilizer.cc",
+    "live_caption_stabilizer.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+    ":streaming_events",
+  ]
+}
+
+executable("live_caption_stabilizer_unittests") {
+  testonly = true
+  sources = [ "live_caption_stabilizer_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":live_caption_stabilizer",
+    ":streaming_core_types",
+    ":streaming_events",
+  ]
+}
+
+source_set("translation_types") {
+  sources = [
+    "translation_types.cc",
+    "translation_types.h",
+    "translator.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+  ]
+}
+
+source_set("translated_caption_surface") {
+  sources = [
+    "translated_caption_surface.cc",
+    "translated_caption_surface.h",
+  ]
+
+  deps = [
+    "//base",
+    ":live_caption_stabilizer",
+    ":streaming_core_types",
+    ":streaming_events",
+    ":translation_types",
+  ]
+}
+
+source_set("external_process_translator_protocol") {
+  sources = [
+    "external_process_translator_protocol.cc",
+    "external_process_translator_protocol.h",
+  ]
+
+  deps = [
+    "//base",
+    ":translation_types",
+  ]
+}
+
+source_set("external_process_translator") {
+  sources = [
+    "external_process_translator.cc",
+    "external_process_translator.h",
+  ]
+
+  deps = [
+    "//base",
+    ":external_process_translator_protocol",
+    ":translation_types",
+  ]
+}
+
+source_set("canonical_event_ndjson_encoder") {
+  sources = [
+    "canonical_event_ndjson_encoder.cc",
+    "canonical_event_ndjson_encoder.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+    ":streaming_events",
+  ]
+}
+
+executable("canonical_event_ndjson_encoder_unittests") {
+  testonly = true
+  sources = [ "canonical_event_ndjson_encoder_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":canonical_event_ndjson_encoder",
+  ]
+}
+
+source_set("canonical_ndjson_output") {
+  sources = [
+    "canonical_ndjson_output.cc",
+    "canonical_ndjson_output.h",
+  ]
+
+  deps = [
+    "//base",
+    ":canonical_event_ndjson_encoder",
+    ":resumable_fd_record_writer",
+    ":streaming_events",
+  ]
+}
+
+executable("canonical_ndjson_output_unittests") {
+  testonly = true
+  sources = [ "canonical_ndjson_output_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":canonical_ndjson_output",
+  ]
+}
+
+source_set("resumable_fd_record_writer") {
+  sources = [
+    "resumable_fd_record_writer.cc",
+    "resumable_fd_record_writer.h",
+  ]
+
+  deps = [ "//base" ]
+}
+
+executable("resumable_fd_record_writer_unittests") {
+  testonly = true
+  sources = [ "resumable_fd_record_writer_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":resumable_fd_record_writer",
+  ]
+}
+
+source_set("runner_surface_options") {
+  sources = [
+    "runner_surface_options.cc",
+    "runner_surface_options.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+  ]
+}
+
+executable("runner_surface_options_unittests") {
+  testonly = true
+  sources = [ "runner_surface_options_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":runner_surface_options",
+  ]
+}
+
+executable("fake_external_translator") {
+  testonly = true
+  sources = [ "fake_external_translator_main.cc" ]
+
+  deps = [
+    "//base",
+    ":external_process_translator_protocol",
+  ]
+}
+
+executable("external_process_translator_unittests") {
+  testonly = true
+  sources = [ "external_process_translator_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":external_process_translator",
+    ":external_process_translator_protocol",
+    ":fake_external_translator",
+    ":translation_types",
+  ]
+}
+
+source_set("scripted_translator") {
+  testonly = true
+  sources = [
+    "scripted_translator.cc",
+    "scripted_translator.h",
+  ]
+
+  deps = [
+    "//base",
+    ":translation_types",
+  ]
+}
+
+executable("scripted_translator_unittests") {
+  testonly = true
+  sources = [ "scripted_translator_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":scripted_translator",
+    ":translation_types",
+  ]
+}
+
+executable("translated_caption_surface_unittests") {
+  testonly = true
+  sources = [ "translated_caption_surface_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":scripted_translator",
+    ":streaming_core_types",
+    ":streaming_events",
+    ":translated_caption_surface",
+    ":translation_types",
+  ]
+}
+
+source_set("pcm_source_session") {
+  sources = [ "pcm_source_session.h" ]
+
+  deps = [
+    "//base",
+    ":streaming_events",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+source_set("streaming_session_coordinator") {
+  sources = [
+    "recognition_session_coordinator.cc",
+    "recognition_session_coordinator.h",
+  ]
+
+  deps = [
+    "//base",
+    ":live_caption_stabilizer",
+    ":pcm_source_session",
+    ":streaming_core_types",
+    ":streaming_events",
+    ":streaming_pcm_ingress",
+    ":translated_caption_surface",
+  ]
+}
+
+executable("streaming_session_coordinator_unittests") {
+  testonly = true
+  sources = [ "recognition_session_coordinator_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":live_caption_stabilizer",
+    ":scripted_translator",
+    ":streaming_session_coordinator",
+    ":translated_caption_surface",
+  ]
+}
+
+source_set("scripted_recognition_backend") {
+  testonly = true
+  sources = [
+    "scripted_recognition_backend.cc",
+    "scripted_recognition_backend.h",
+  ]
+
+  deps = [
+    "//base",
+    ":streaming_core_types",
+  ]
+}
+
+executable("scripted_recognition_backend_unittests") {
+  testonly = true
+  sources = [ "scripted_recognition_backend_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":scripted_recognition_backend",
+  ]
+}
+
+source_set("raw_pcm_file_fixture") {
+  sources = [
+    "raw_pcm_file_source.cc",
+    "raw_pcm_file_source.h",
+  ]
+
+  deps = [
+    "//base",
+    ":pcm_source_session",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+executable("raw_pcm_file_source_unittests") {
+  testonly = true
+  sources = [ "raw_pcm_file_source_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":raw_pcm_file_fixture",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+source_set("raw_tcp_pcm_source") {
+  sources = [
+    "raw_tcp_pcm_source.cc",
+    "raw_tcp_pcm_source.h",
+  ]
+
+  deps = [
+    "//base",
+    ":pcm_source_session",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+executable("raw_tcp_pcm_source_unittests") {
+  testonly = true
+  sources = [ "raw_tcp_pcm_source_unittest.cc" ]
+
+  deps = [
+    "//base",
+    ":raw_tcp_pcm_source",
+    ":streaming_pcm_ingress",
+  ]
+}
+
+source_set("caption_text") {
+  sources = [
+    "greedy_text_stabilizer.cc",
+    "greedy_text_stabilizer.h",
+    "transcript_buffer.cc",
+    "transcript_buffer.h",
+  ]
+
+  deps = [ "//base" ]
+}
+
+source_set("soda_backend_types") {
+  sources = [ "soda_backend_config.h" ]
+
+  deps = [ "//base" ]
+}
+
+source_set("ambernet_language_detector") {
+  sources = [
+    "ambernet_language_detector.cc",
+    "ambernet_language_detector.h",
+    "onnxruntime_c_api.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+}
+
+executable("ambernet_language_detector_unittests") {
+  testonly = true
+  sources = [ "ambernet_language_detector_unittest.cc" ]
+
+  deps = [ ":ambernet_language_detector" ]
+}
+
+executable("soda_gasr_helper") {
+  sources = [
+    "soda_gasr_helper.cc",
+    "soda_gasr_protocol.h",
+    "soda_library_abi.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+  configs += [ "//build/config/linux/libffi" ]
+
+  deps = [
+    ":ambernet_language_detector",
+    ":soda_api_proto",
+    "//third_party/protobuf:protobuf_lite",
+  ]
+}
+
+executable("soda_multi_instance_benchmark") {
+  testonly = true
+  sources = [
+    "soda_library_abi.h",
+    "soda_multi_instance_benchmark.cc",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+  configs += [ "//build/config/linux/libffi" ]
+
+  deps = [
+    ":soda_api_proto",
+    "//third_party/protobuf:protobuf_lite",
+  ]
+}
+
+source_set("soda_native_client") {
+  sources = [
+    "soda_gasr_protocol.h",
+    "soda_library_abi.h",
+    "soda_library_client.cc",
+    "soda_library_client.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [ "//base" ]
+}
+
+shared_library("fake_soda_native_library") {
+  testonly = true
+  sources = [ "fake_soda_native_library.cc" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+}
+
+shared_library("fake_soda_streaming_library") {
+  testonly = true
+  sources = [ "fake_soda_streaming_library.cc" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    ":soda_api_proto",
+    "//third_party/protobuf:protobuf_lite",
+  ]
+}
+
+shared_library("fake_soda_warm_pool_library") {
+  testonly = true
+  sources = [ "fake_soda_warm_pool_library.cc" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    ":soda_api_proto",
+    "//third_party/protobuf:protobuf_lite",
+  ]
+}
+
+shared_library("fake_soda_native_library_without_context") {
+  testonly = true
+  sources = [ "fake_soda_native_library.cc" ]
+  defines = [ "FAKE_SODA_OMIT_CONTEXT" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+}
+
+shared_library("fake_soda_native_library_missing_required") {
+  testonly = true
+  sources = [ "fake_soda_native_library.cc" ]
+  defines = [ "FAKE_SODA_OMIT_MARK_DONE" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+}
+
+executable("soda_library_client_unittests") {
+  testonly = true
+  sources = [ "soda_library_client_unittest.cc" ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_api_proto",
+    ":soda_native_client",
+    "//third_party/protobuf:protobuf_lite",
+  ]
+  data_deps = [
+    ":fake_soda_native_library",
+    ":fake_soda_native_library_missing_required",
+    ":fake_soda_native_library_without_context",
+    ":fake_soda_warm_pool_library",
+    ":soda_gasr_helper",
+  ]
+}
+
+source_set("soda_caption_engine") {
+  sources = [
+    "soda_caption_engine.cc",
+    "soda_caption_engine.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_api_proto",
+    ":soda_backend_types",
+    ":soda_native_client",
+  ]
+}
+
+source_set("soda_profile_resources") {
+  sources = [
+    "soda_profile_resources.cc",
+    "soda_profile_resources.h",
+  ]
+
+  deps = [
+    "//base",
+    ":soda_backend_types",
+    ":streaming_core_types",
+  ]
+}
+
+source_set("soda_recognition_backend") {
+  sources = [
+    "soda_recognition_backend.cc",
+    "soda_recognition_backend.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_api_proto",
+    ":soda_backend_types",
+    ":soda_native_client",
+    ":soda_profile_resources",
+    ":streaming_core_types",
+  ]
+}
+
+declare_args() {
+  speech_harness_network_api_key_file = ""
+}
+
+action("embed_network_web_speech_api_key") {
+  script = "embed_network_web_speech_api_key.py"
+  embedded_api_key_header =
+      "$root_gen_dir/tools/speech_harness/network_web_speech_embedded_api_key.h"
+  outputs = [ embedded_api_key_header ]
+  args = [ "--output=" + rebase_path(embedded_api_key_header, root_build_dir) ]
+  if (speech_harness_network_api_key_file != "") {
+    inputs = [ speech_harness_network_api_key_file ]
+    args += [ "--input=" +
+              rebase_path(speech_harness_network_api_key_file, root_build_dir) ]
+  }
+}
+
+source_set("network_web_speech_recognition_backend") {
+  sources = [
+    "network_web_speech_recognition_backend.cc",
+    "network_web_speech_recognition_backend.h",
+    "network_web_speech_result_composer.cc",
+    "network_web_speech_result_composer.h",
+    "$root_gen_dir/tools/speech_harness/network_web_speech_embedded_api_key.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    "//third_party/flac",
+    ":embed_network_web_speech_api_key",
+    ":streaming_core_types",
+  ]
+
+  libs = [ "curl" ]
+}
+
+executable("network_web_speech_result_composer_unittests") {
+  testonly = true
+  sources = [ "network_web_speech_result_composer_unittest.cc" ]
+
+  deps = [
+    ":network_web_speech_recognition_backend",
+    ":streaming_core_types",
+  ]
+}
+
+executable("soda_recognition_backend_unittests") {
+  testonly = true
+  sources = [ "soda_recognition_backend_unittest.cc" ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_api_proto",
+    ":soda_recognition_backend",
+  ]
+}
+
+source_set("web_speech_audio") {
+  sources = [
+    "//media/base/audio_bus.cc",
+    "//media/base/audio_bus.h",
+    "//media/base/audio_converter.cc",
+    "//media/base/audio_converter.h",
+    "//media/base/audio_glitch_info.cc",
+    "//media/base/audio_glitch_info.h",
+    "//media/base/audio_latency.cc",
+    "//media/base/audio_latency.h",
+    "//media/base/audio_parameters.cc",
+    "//media/base/audio_parameters.h",
+    "//media/base/audio_point.cc",
+    "//media/base/audio_point.h",
+    "//media/base/audio_pull_fifo.cc",
+    "//media/base/audio_pull_fifo.h",
+    "//media/base/channel_layout.cc",
+    "//media/base/channel_layout.h",
+    "//media/base/channel_mixer.cc",
+    "//media/base/channel_mixer.h",
+    "//media/base/channel_mixing_matrix.cc",
+    "//media/base/channel_mixing_matrix.h",
+    "//media/base/multi_channel_resampler.cc",
+    "//media/base/multi_channel_resampler.h",
+    "//media/base/sinc_resampler.cc",
+    "//media/base/sinc_resampler.h",
+    "//media/base/vector_math.cc",
+    "//media/base/vector_math.h",
+    "//ui/gfx/geometry/point3_f.cc",
+    "//ui/gfx/geometry/point3_f.h",
+    "standalone_media_features.cc",
+    "subnormal_float_disabler.cc",
+  ]
+
+  check_includes = false
+  include_dirs = [ "//third_party/skia" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    ":harness_media_buildflags",
+    ":harness_media_gpu_buildflags",
+    "//base",
+  ]
+}
+
+source_set("web_speech_fsm") {
+  sources = [
+    "//components/speech/endpointer/endpointer.cc",
+    "//components/speech/endpointer/endpointer.h",
+    "//components/speech/endpointer/energy_endpointer.cc",
+    "//components/speech/endpointer/energy_endpointer.h",
+    "//components/speech/endpointer/energy_endpointer_params.cc",
+    "//components/speech/endpointer/energy_endpointer_params.h",
+    "//components/speech/speech_recognizer_fsm.cc",
+    "//components/speech/speech_recognizer_fsm.h",
+  ]
+
+  deps = [
+    ":soda_speech_mojom",
+    "//base",
+  ]
+}
+
+source_set("standalone_web_speech_service") {
+  sources = [
+    "chrome_speech/audio_source_consumer.h",
+    "chrome_speech/soda/soda_async_impl.h",
+    "chrome_speech/soda/soda_client.h",
+    "chrome_speech/soda/soda_client_impl.cc",
+    "chrome_speech/soda/soda_client_impl.h",
+    "chrome_speech/soda_speech_recognizer_impl.cc",
+    "chrome_speech/soda_speech_recognizer_impl.h",
+    "chrome_speech/speech_recognition_recognizer_impl.cc",
+    "chrome_speech/speech_recognition_recognizer_impl.h",
+    "chrome_speech/speech_recognition_service_impl.cc",
+    "chrome_speech/speech_recognition_service_impl.h",
+    "chrome_speech/speech_timestamp_estimator.cc",
+    "chrome_speech/speech_timestamp_estimator.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_api_proto",
+    ":soda_speech_mojom",
+    ":speech_mojo_runtime",
+    ":web_speech_fsm",
+  ]
+}
+
+source_set("soda_speech_harness") {
+  sources = [
+    "speech_session.h",
+    "web_speech_session.cc",
+    "web_speech_session.h",
+  ]
+
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+
+  deps = [
+    "//base",
+    ":soda_caption_engine",
+    ":soda_profile_resources",
+    ":soda_speech_mojom",
+    ":speech_mojo_runtime",
+    ":standalone_web_speech_service",
+    ":web_speech_audio",
+    ":web_speech_fsm",
+  ]
+}
+
+executable("soda_speech_harness_runner") {
+  output_name = "soda_speech_harness"
+  sources = [ "soda_speech_harness_main.cc" ]
+  configs -= [ "//build/config/clang:find_bad_constructs" ]
+  ldflags = [ "-Wl,--exclude-libs=ALL" ]
+
+  data_deps = [ ":soda_gasr_helper" ]
+
+  deps = [
+    "//base",
+    ":canonical_ndjson_output",
+    ":external_process_translator",
+    ":network_web_speech_recognition_backend",
+    ":raw_pcm_file_fixture",
+    ":raw_tcp_pcm_source",
+    ":runner_surface_options",
+    ":soda_backend_types",
+    ":soda_profile_resources",
+    ":soda_recognition_backend",
+    ":streaming_core_types",
+    ":streaming_events",
+    ":streaming_session_coordinator",
+  ]
+}
+
+group("default") {
+  deps = [ ":soda_speech_harness_runner" ]
+}
