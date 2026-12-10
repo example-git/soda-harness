@@ -11,6 +11,6 @@
     "deploy:captions": "docker compose up --build -d captions"
   },
   "dependencies": {
-    "ws": "^8.18.3"
+    "ws": "^8.23.0"
   }
 }
